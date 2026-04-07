@@ -15,9 +15,9 @@ from pathlib import Path
 from datetime import datetime
 from collections import defaultdict
 
-import chromadb
-
+from .config import MempalaceConfig
 from .normalize import normalize
+from .storage import get_vector_store
 
 
 # File types that might contain conversations
@@ -210,12 +210,10 @@ def detect_convo_room(content: str) -> str:
 
 
 def get_collection(palace_path: str):
-    os.makedirs(palace_path, exist_ok=True)
-    client = chromadb.PersistentClient(path=palace_path)
-    try:
-        return client.get_collection("mempalace_drawers")
-    except Exception:
-        return client.create_collection("mempalace_drawers")
+    return get_vector_store(
+        config=MempalaceConfig().override(palace_path=palace_path),
+        create=True,
+    )
 
 
 def file_already_mined(collection, source_file: str) -> bool:

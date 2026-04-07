@@ -17,15 +17,12 @@ No external graph DB needed — built from ChromaDB metadata.
 
 from collections import defaultdict, Counter
 from .config import MempalaceConfig
-
-import chromadb
+from .storage import get_vector_store
 
 
 def _get_collection(config=None):
-    config = config or MempalaceConfig()
     try:
-        client = chromadb.PersistentClient(path=config.palace_path)
-        return client.get_collection(config.collection_name)
+        return get_vector_store(config=config or MempalaceConfig(), create=False)
     except Exception:
         return None
 

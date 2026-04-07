@@ -161,6 +161,24 @@ class MempalaceConfig:
         """Mapping of hall names to keyword lists."""
         return self._file_config.get("hall_keywords", DEFAULT_HALL_KEYWORDS)
 
+    def override(self, **values):
+        """Apply runtime overrides to this config instance.
+
+        Used by callers that thread an explicit ``palace_path`` (or other
+        configuration value) through their own API and need to inject it
+        into a config before constructing a storage backend via
+        :func:`mempalace.storage.get_vector_store`.
+
+        Overrides are stored alongside the file-loaded config, so the
+        usual env > override > defaults precedence still holds: an
+        environment variable still wins, exactly like a value loaded
+        from ``config.json``.
+
+        Returns ``self`` for chaining.
+        """
+        self._file_config.update(values)
+        return self
+
     def init(self):
         """Create config directory and write default config.json if it doesn't exist."""
         self._config_dir.mkdir(parents=True, exist_ok=True)

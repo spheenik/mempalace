@@ -26,7 +26,7 @@ from datetime import datetime
 from .config import MempalaceConfig
 from .searcher import search_memories
 from .palace_graph import traverse, find_tunnels, graph_stats
-import chromadb
+from .storage import get_vector_store
 
 from .knowledge_graph import KnowledgeGraph
 
@@ -39,12 +39,9 @@ _config = MempalaceConfig()
 
 
 def _get_collection(create=False):
-    """Return the ChromaDB collection, or None on failure."""
+    """Return the configured vector store, or None on failure."""
     try:
-        client = chromadb.PersistentClient(path=_config.palace_path)
-        if create:
-            return client.get_or_create_collection(_config.collection_name)
-        return client.get_collection(_config.collection_name)
+        return get_vector_store(config=_config, create=create)
     except Exception:
         return None
 
