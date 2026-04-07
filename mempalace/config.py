@@ -10,6 +10,8 @@ from pathlib import Path
 
 DEFAULT_PALACE_PATH = os.path.expanduser("~/.mempalace/palace")
 DEFAULT_COLLECTION_NAME = "mempalace_drawers"
+DEFAULT_VECTOR_BACKEND = "chroma"
+DEFAULT_KG_BACKEND = "sqlite"
 
 DEFAULT_TOPIC_WINGS = [
     "emotions",
@@ -101,6 +103,42 @@ class MempalaceConfig:
     def collection_name(self):
         """ChromaDB collection name."""
         return self._file_config.get("collection_name", DEFAULT_COLLECTION_NAME)
+
+    @property
+    def vector_backend(self):
+        """Which vector store backend to use.
+
+        Built-in: ``"chroma"`` (the historical embedded ChromaDB).
+        Resolved by :func:`mempalace.storage.get_vector_store`.
+        """
+        env_val = os.environ.get("MEMPALACE_VECTOR_BACKEND")
+        if env_val:
+            return env_val
+        return self._file_config.get("vector_backend", DEFAULT_VECTOR_BACKEND)
+
+    @property
+    def kg_backend(self):
+        """Which knowledge graph backend to use.
+
+        Built-in: ``"sqlite"`` (the historical local SQLite store).
+        Resolved by :func:`mempalace.storage.get_kg_store`.
+        """
+        env_val = os.environ.get("MEMPALACE_KG_BACKEND")
+        if env_val:
+            return env_val
+        return self._file_config.get("kg_backend", DEFAULT_KG_BACKEND)
+
+    @property
+    def kg_path(self):
+        """Optional override for the SQLite knowledge graph path.
+
+        ``None`` means: let :class:`mempalace.knowledge_graph.KnowledgeGraph`
+        use its built-in default (``~/.mempalace/knowledge_graph.sqlite3``).
+        """
+        env_val = os.environ.get("MEMPALACE_KG_PATH")
+        if env_val:
+            return env_val
+        return self._file_config.get("kg_path")
 
     @property
     def people_map(self):
